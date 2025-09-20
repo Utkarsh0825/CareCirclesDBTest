@@ -93,7 +93,7 @@ export default function CalendarPage() {
         .eq('id', authUser.id)
         .single()
 
-      if (!userProfile?.circle_id) return
+      if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
       setUser(userProfile)
 
@@ -109,13 +109,13 @@ export default function CalendarPage() {
             user:users!task_claims_claimed_by_fkey(display_name)
           )
         `)
-        .eq('circle_id', userProfile.circle_id)
+        .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
         .order('task_date', { ascending: true })
 
       setTasks(tasksData || [])
       
       // Debug logging for tasks
-      console.log('TASKS LOADED:', tasksData?.map(t => ({
+      console.log('TASKS LOADED:', tasksData?.map((t: Record<string, unknown>) => ({
         title: t.title,
         task_date: t.task_date,
         id: t.id
@@ -174,7 +174,6 @@ export default function CalendarPage() {
           .then(({ data: tasksData }) => {
             setTasks(tasksData || [])
           })
-          .catch(err => console.error('Error refreshing tasks:', err))
       })
       .subscribe()
 
@@ -205,7 +204,6 @@ export default function CalendarPage() {
           .then(({ data: tasksData }) => {
             setTasks(tasksData || [])
           })
-          .catch(err => console.error('Error refreshing tasks after claim:', err))
       })
       .subscribe()
 
@@ -331,7 +329,7 @@ export default function CalendarPage() {
       console.error('Error creating task:', error)
       toast({
         title: "Error",
-        description: `Failed to create task: ${error.message}`,
+        description: `Failed to create task: ${error instanceof Error ? error.message : 'Unknown error'}`,
         variant: "destructive"
       })
     } finally {
@@ -362,7 +360,7 @@ export default function CalendarPage() {
       console.error('Error claiming task:', error)
       toast({
         title: "Error",
-        description: error.message || 'Failed to claim task',
+        description: error instanceof Error ? error.message : 'Failed to claim task',
         variant: "destructive"
       })
     }
@@ -454,7 +452,7 @@ export default function CalendarPage() {
       console.error('Error updating task:', error)
       toast({
         title: "Error",
-        description: error.message || 'Failed to update task',
+        description: error instanceof Error ? error.message : 'Failed to update task',
         variant: "destructive"
       })
     }
@@ -487,7 +485,7 @@ export default function CalendarPage() {
       console.error('Error deleting task:', error)
       toast({
         title: "Error",
-        description: error.message || 'Failed to delete task',
+        description: error instanceof Error ? error.message : 'Failed to delete task',
         variant: "destructive"
       })
     } finally {

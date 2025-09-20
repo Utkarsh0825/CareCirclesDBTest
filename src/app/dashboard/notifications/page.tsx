@@ -59,15 +59,15 @@ export default function NotificationsPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
         setSettings({
-          email_opt_in: userProfile.email_opt_in ?? true,
-          bad_day_alerts: userProfile.email_opt_in ?? true,
-          task_reminders: userProfile.email_opt_in ?? true,
-          update_notifications: userProfile.email_opt_in ?? true,
-          gift_notifications: userProfile.email_opt_in ?? true
+          email_opt_in: Boolean((userProfile as Record<string, unknown>).email_opt_in) ?? true,
+          bad_day_alerts: Boolean((userProfile as Record<string, unknown>).email_opt_in) ?? true,
+          task_reminders: Boolean((userProfile as Record<string, unknown>).email_opt_in) ?? true,
+          update_notifications: Boolean((userProfile as Record<string, unknown>).email_opt_in) ?? true,
+          gift_notifications: Boolean((userProfile as Record<string, unknown>).email_opt_in) ?? true
         })
 
         // Get notification history (last 30 days)
@@ -77,7 +77,7 @@ export default function NotificationsPage() {
         const { data: historyData } = await supabase
           .from('email_notifications')
           .select('*')
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .gte('created_at', thirtyDaysAgo.toISOString())
           .order('created_at', { ascending: false })
           .limit(50)
@@ -100,12 +100,18 @@ export default function NotificationsPage() {
 
     setSaving(true)
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as {
+        from: (table: string) => {
+          update: (data: Record<string, unknown>) => {
+            eq: (column: string, value: string) => Promise<{ error: unknown }>
+          }
+        }
+      })
         .from('users')
         .update({ 
           email_opt_in: key === 'email_opt_in' ? value : settings.email_opt_in,
           [key]: value 
-        })
+        } as Record<string, unknown>)
         .eq('id', user.id)
 
       if (error) throw error

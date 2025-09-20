@@ -33,7 +33,7 @@ export default function GiftsPage() {
           .eq('id', user.id)
           .single()
 
-        if (!profile?.circle_id) return
+        if (!profile || !(profile as Record<string, unknown>).circle_id) return
 
         const { data: giftsData } = await supabase
           .from('gifts')
@@ -41,14 +41,14 @@ export default function GiftsPage() {
             id, amount, created_at,
             sender:users!gifts_sender_id_fkey(display_name)
           `)
-          .eq('circle_id', profile.circle_id)
+          .eq('circle_id', (profile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: false })
 
         if (giftsData) {
-          setGifts(giftsData.map(gift => ({
+          setGifts(giftsData.map((gift: Record<string, unknown>) => ({
             ...gift,
             sender: Array.isArray(gift.sender) ? gift.sender[0] : gift.sender
-          })))
+          })) as Gift[])
         }
       } catch (error) {
         console.error('Error fetching gifts:', error)
@@ -73,9 +73,9 @@ export default function GiftsPage() {
           .eq('id', user.id)
           .single()
 
-        if (!profile?.circle_id) return
+        if (!profile || !(profile as Record<string, unknown>).circle_id) return
 
-        console.log('🔄 Setting up real-time subscriptions for gifts page:', profile.circle_id)
+        console.log('🔄 Setting up real-time subscriptions for gifts page:', (profile as Record<string, unknown>).circle_id)
 
         // Subscribe to gifts changes
         const giftsChannel = supabase
@@ -84,7 +84,7 @@ export default function GiftsPage() {
             event: 'INSERT',
             schema: 'public',
             table: 'gifts',
-            filter: `circle_id=eq.${profile.circle_id}`
+            filter: `circle_id=eq.${(profile as Record<string, unknown>).circle_id}`
           }, (payload) => {
             console.log('💰 New gift detected:', payload.new)
             
@@ -99,11 +99,10 @@ export default function GiftsPage() {
                   const newGift = {
                     ...payload.new,
                     sender: senderData
-                  }
+                  } as unknown as Gift
                   setGifts(prev => [newGift, ...prev])
                 }
               })
-              .catch(err => console.error('Error fetching sender info:', err))
           })
           .subscribe()
 

@@ -11,9 +11,21 @@ import { Send, MessageSquare, Heart, AlertCircle, CheckCircle } from 'lucide-rea
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { format } from 'date-fns'
-
+import { MOOD_STATUS } from '@/lib/constants'
 
 import { useToast } from '@/hooks/use-toast'
+
+interface PatientUpdate {
+  id: string
+  message: string
+  mood_status: keyof typeof MOOD_STATUS
+  created_at: string
+  patient: {
+    display_name: string
+    avatar_url?: string
+  }
+}
+
 interface Post {
   id: string
   content: string
@@ -63,7 +75,7 @@ export default function PostPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -74,15 +86,15 @@ export default function PostPage() {
             id, content, type, mood, created_at,
             author:users!patient_updates_author_id_fkey(display_name, avatar_url)
           `)
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: false })
           .limit(10)
 
         if (postsData) {
-          setRecentPosts(postsData.map(post => ({
+          setRecentPosts(postsData.map((post: Record<string, unknown>) => ({
             ...post,
             author: Array.isArray(post.author) ? post.author[0] : post.author
-          })))
+          })) as Post[])
         }
       } catch (error) {
         console.error('Error fetching data:', error)
@@ -117,14 +129,17 @@ export default function PostPage() {
           .single()
           .then(({ data: authorData }) => {
             if (authorData) {
-              const newPost = {
-                ...payload.new,
+              const newPost: Post = {
+                id: (payload.new as Record<string, unknown>).id as string,
+                content: (payload.new as Record<string, unknown>).content as string,
+                type: (payload.new as Record<string, unknown>).type as 'update' | 'gratitude' | 'request',
+                mood: (payload.new as Record<string, unknown>).mood as 'great' | 'good' | 'okay' | 'tough' | 'bad' | undefined,
+                created_at: (payload.new as Record<string, unknown>).created_at as string,
                 author: authorData
               }
               setRecentPosts(prev => [newPost, ...prev.slice(0, 9)]) // Keep only 10 most recent
             }
           })
-          .catch(err => console.error('Error fetching author info:', err))
       })
       .subscribe()
 
@@ -150,7 +165,7 @@ export default function PostPage() {
           type: postType,
           mood: postType === 'update' ? mood : null,
           created_at: new Date().toISOString()
-        })
+        } as any)
 
       if (error) throw error
 

@@ -41,7 +41,7 @@ export default function MembersPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -49,7 +49,7 @@ export default function MembersPage() {
         const { data: membersData } = await supabase
           .from('users')
           .select('id, display_name, email, role, avatar_url, created_at')
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: true })
 
         if (membersData) {
@@ -93,7 +93,6 @@ export default function MembersPage() {
               setMembers(membersData)
             }
           })
-          .catch(err => console.error('Error refreshing members:', err))
       })
       .subscribe()
 

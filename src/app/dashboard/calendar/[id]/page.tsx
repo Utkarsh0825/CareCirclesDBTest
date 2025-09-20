@@ -148,18 +148,28 @@ export default function TaskDetailsPage() {
 
     setClaiming(true)
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as {
+        from: (table: string) => {
+          insert: (data: Record<string, unknown>) => Promise<{ error: unknown }>
+        }
+      })
         .from('task_claims')
         .insert({
           task_id: task.id,
           claimed_by: user.id,
           claimed_at: new Date().toISOString()
-        } as any)
+        } as Record<string, unknown>)
 
       if (error) throw error
 
       // Update task claimed_slots
-      const { error: updateError } = await supabase
+      const { error: updateError } = await (supabase as unknown as {
+        from: (table: string) => {
+          update: (data: Record<string, unknown>) => {
+            eq: (column: string, value: string) => Promise<{ error: unknown }>
+          }
+        }
+      })
         .from('tasks')
         .update({ claimed_slots: task.claimed_slots + 1 })
         .eq('id', task.id)
@@ -217,7 +227,13 @@ export default function TaskDetailsPage() {
       if (error) throw error
 
       // Update task claimed_slots
-      const { error: updateError } = await supabase
+      const { error: updateError } = await (supabase as unknown as {
+        from: (table: string) => {
+          update: (data: Record<string, unknown>) => {
+            eq: (column: string, value: string) => Promise<{ error: unknown }>
+          }
+        }
+      })
         .from('tasks')
         .update({ claimed_slots: task.claimed_slots - 1 })
         .eq('id', task.id)

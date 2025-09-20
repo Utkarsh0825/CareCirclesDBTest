@@ -67,7 +67,7 @@ export default function MoodTrackerPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -76,7 +76,7 @@ export default function MoodTrackerPage() {
         const { data: moodData } = await supabase
           .from('mood_entries')
           .select('*')
-          .eq('patient_id', userProfile.id)
+          .eq('patient_id', (userProfile as Record<string, unknown>).id as string)
           .gte('entry_date', thirtyDaysAgo.toISOString().split('T')[0])
           .order('entry_date', { ascending: false })
 
@@ -112,7 +112,7 @@ export default function MoodTrackerPage() {
         
         // Only add if it's for the current patient
         if (payload.new.patient_id === user.id) {
-          setMoodEntries(prev => [payload.new, ...prev])
+          setMoodEntries(prev => [payload.new as MoodEntry, ...prev])
         }
       })
       .subscribe()
@@ -137,13 +137,19 @@ export default function MoodTrackerPage() {
       
       if (existingEntry) {
         // Update existing entry
-        const { error } = await supabase
+        const { error } = await (supabase as unknown as {
+          from: (table: string) => {
+            update: (data: Record<string, unknown>) => {
+              eq: (column: string, value: string) => Promise<{ error: unknown }>
+            }
+          }
+        })
           .from('mood_entries')
           .update({
             mood: selectedMood,
             notes: notes.trim() || null,
             updated_at: new Date().toISOString()
-          })
+          } as Record<string, unknown>)
           .eq('id', existingEntry.id)
 
         if (error) throw error
@@ -156,7 +162,11 @@ export default function MoodTrackerPage() {
         ))
       } else {
         // Create new entry
-        const { error } = await supabase
+        const { error } = await (supabase as unknown as {
+          from: (table: string) => {
+            insert: (data: Record<string, unknown>) => Promise<{ error: unknown }>
+          }
+        })
           .from('mood_entries')
           .insert({
             patient_id: user.id,
@@ -164,7 +174,7 @@ export default function MoodTrackerPage() {
             notes: notes.trim() || null,
             entry_date: today,
             created_at: new Date().toISOString()
-          })
+          } as Record<string, unknown>)
 
         if (error) throw error
 

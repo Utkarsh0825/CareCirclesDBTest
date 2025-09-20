@@ -61,7 +61,7 @@ export default function NewTaskPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -85,14 +85,18 @@ export default function NewTaskPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user?.circle_id || !formData.title.trim()) return
+    if (!(user as Record<string, unknown>)?.circle_id || !formData.title.trim()) return
 
     setIsSubmitting(true)
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as {
+        from: (table: string) => {
+          insert: (data: Record<string, unknown>) => Promise<{ error: unknown }>
+        }
+      })
         .from('tasks')
         .insert({
-          circle_id: user.circle_id,
+          circle_id: (user as Record<string, unknown>).circle_id as string,
           title: formData.title.trim(),
           description: formData.description.trim() || null,
           type: formData.type || 'other',
@@ -102,7 +106,7 @@ export default function NewTaskPage() {
           max_slots: parseInt(formData.max_slots),
           location: formData.location.trim() || null,
           special_instructions: formData.special_instructions.trim() || null,
-          created_by: user.id,
+          created_by: (user as Record<string, unknown>).id as string,
           created_at: new Date().toISOString()
         })
 
