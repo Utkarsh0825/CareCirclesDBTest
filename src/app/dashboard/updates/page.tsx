@@ -97,7 +97,7 @@ export default function UpdatesPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -108,14 +108,14 @@ export default function UpdatesPage() {
             *,
             sender:users!chat_messages_sender_id_fkey(display_name, role)
           `)
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: true })
 
         if (chatData) {
-          setChatMessages(chatData.map(msg => ({
+          setChatMessages(chatData.map((msg: Record<string, unknown>) => ({
             ...msg,
             sender: Array.isArray(msg.sender) ? msg.sender[0] : msg.sender
-          })))
+          })) as ChatMessage[])
           // Auto-scroll to bottom when chat loads
           setTimeout(() => {
             if (chatMessagesEndRef.current && chatContainerRef.current) {
@@ -131,14 +131,14 @@ export default function UpdatesPage() {
             *,
             patient:users!patient_updates_patient_id_fkey(display_name)
           `)
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: false })
 
         if (updatesData) {
-          setUpdates(updatesData.map(update => ({
+          setUpdates(updatesData.map((update: Record<string, unknown>) => ({
             ...update,
             patient: Array.isArray(update.patient) ? update.patient[0] : update.patient
-          })))
+          })) as PatientUpdate[])
         }
 
         // Get chemo treatment (if exists)
@@ -197,10 +197,9 @@ export default function UpdatesPage() {
                 ...payload.new,
                 sender: senderData
               }
-              setChatMessages(prev => [...prev, newMessage])
+              setChatMessages(prev => [...prev, newMessage as unknown as ChatMessage])
             }
           })
-          .catch(err => console.error('Error fetching sender info:', err))
       })
       .subscribe()
 
@@ -227,10 +226,9 @@ export default function UpdatesPage() {
                 ...payload.new,
                 patient: patientData
               }
-              setUpdates(prev => [newUpdate, ...prev])
+              setUpdates(prev => [newUpdate as unknown as PatientUpdate, ...prev])
             }
           })
-          .catch(err => console.error('Error fetching patient info:', err))
       })
       .subscribe()
 
@@ -246,10 +244,10 @@ export default function UpdatesPage() {
         console.log('💊 Chemo treatment change detected:', payload.eventType, payload.new)
         
         if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-          setChemoTreatment(payload.new)
-          setStartDate(payload.new.start_date)
-          setCycleLength(payload.new.cycle_length_days)
-          setTotalCycles(payload.new.total_cycles)
+          setChemoTreatment(payload.new as unknown as ChemoTreatment)
+          setStartDate((payload.new as Record<string, unknown>).start_date as string)
+          setCycleLength((payload.new as Record<string, unknown>).cycle_length_days as number)
+          setTotalCycles((payload.new as Record<string, unknown>).total_cycles as number)
         }
       })
       .subscribe()
@@ -298,7 +296,7 @@ export default function UpdatesPage() {
 
     setIsSubmittingChat(true)
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as { from: (table: string) => { insert: (data: Record<string, unknown>) => Promise<{ error: unknown }> } })
         .from('chat_messages')
         .insert({
           circle_id: user.circle_id,
@@ -1052,7 +1050,7 @@ export default function UpdatesPage() {
                         </Button>
                         {isPatient && (
                           <Button
-                            variant="destructive"
+                            variant="outline"
                             size="sm"
                             onClick={handleDeleteAllChemo}
                             className="text-xs"

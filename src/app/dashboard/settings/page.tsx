@@ -65,11 +65,11 @@ export default function SettingsPage() {
 
         if (userProfile) {
           setUser(userProfile)
-          setUserName(userProfile.display_name || '')
-          setEmailNotifications(userProfile.email_opt_in ?? true)
-          setAvatarUrl(userProfile.avatar_url || '')
-          setZelleId(userProfile.zelle_id || '')
-          setZelleQrCode(userProfile.zelle_qr_code || '')
+          setUserName((userProfile as Record<string, unknown>).display_name as string || '')
+          setEmailNotifications((userProfile as Record<string, unknown>).email_opt_in as boolean ?? true)
+          setAvatarUrl((userProfile as Record<string, unknown>).avatar_url as string || '')
+          setZelleId((userProfile as Record<string, unknown>).zelle_id as string || '')
+          setZelleQrCode((userProfile as Record<string, unknown>).zelle_qr_code as string || '')
         }
       } catch (error) {
         console.error('Error fetching user:', error)
@@ -93,7 +93,7 @@ export default function SettingsPage() {
   const handleLeaveCircle = async () => {
     if (confirm('Are you sure you want to leave this care circle? This action cannot be undone.')) {
       try {
-        const { error } = await supabase
+        const { error } = await (supabase as unknown as { from: (table: string) => { update: (data: Record<string, unknown>) => { eq: (column: string, value: string) => Promise<{ error: unknown }> } } })
           .from('users')
           .update({ is_active: false })
           .eq('id', user.id)

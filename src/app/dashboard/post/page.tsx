@@ -156,7 +156,7 @@ export default function PostPage() {
 
     setIsSubmitting(true)
     try {
-      const { error } = await (supabase as unknown as any)
+      const { error } = await (supabase as unknown as { from: (table: string) => { insert: (data: Record<string, unknown>) => Promise<{ error: unknown }> } })
         .from('patient_updates')
         .insert({
           circle_id: user.circle_id,
@@ -199,10 +199,10 @@ export default function PostPage() {
         .limit(10)
 
       if (postsData) {
-        setRecentPosts(postsData.map(post => ({
+        setRecentPosts(postsData.map((post: Record<string, unknown>) => ({
           ...post,
           author: Array.isArray(post.author) ? post.author[0] : post.author
-        })))
+        })) as Post[])
       }
 
       setContent('')

@@ -58,7 +58,7 @@ export default function GiftPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -66,7 +66,7 @@ export default function GiftPage() {
         const { data: patientData } = await supabase
           .from('users')
           .select('id, display_name, zelle_id, zelle_qr_code_url')
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .eq('role', 'patient')
           .single()
 
@@ -81,14 +81,14 @@ export default function GiftPage() {
             *,
             sender:users!gifts_sender_id_fkey(display_name)
           `)
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .order('created_at', { ascending: false })
 
         if (giftsData) {
-          setGifts(giftsData.map(gift => ({
+          setGifts(giftsData.map((gift: Record<string, unknown>) => ({
             ...gift,
             sender: Array.isArray(gift.sender) ? gift.sender[0] : gift.sender
-          })))
+          })) as Gift[])
         }
       } catch (error) {
         console.error('Error fetching data:', error)
@@ -133,7 +133,7 @@ export default function GiftPage() {
         return
       }
 
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as { from: (table: string) => { insert: (data: Record<string, unknown>) => Promise<{ error: unknown }> } })
         .from('gifts')
         .insert({
           circle_id: user.circle_id,
@@ -185,10 +185,10 @@ export default function GiftPage() {
         .order('created_at', { ascending: false })
 
       if (giftsData) {
-        setGifts(giftsData.map(gift => ({
+        setGifts(giftsData.map((gift: Record<string, unknown>) => ({
           ...gift,
           sender: Array.isArray(gift.sender) ? gift.sender[0] : gift.sender
-        })))
+        })) as Gift[])
       }
     } catch (error) {
       console.error('Failed to process donation:', error)

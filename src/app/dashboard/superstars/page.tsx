@@ -48,7 +48,7 @@ export default function SuperstarsPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile?.circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
@@ -56,18 +56,18 @@ export default function SuperstarsPage() {
         const { data: circleData } = await supabase
           .from('circles')
           .select('invite_code')
-          .eq('id', userProfile.circle_id)
+          .eq('id', (userProfile as Record<string, unknown>).circle_id as string)
           .single()
 
         if (circleData) {
-          setInviteCode(circleData.invite_code)
+          setInviteCode((circleData as Record<string, unknown>).invite_code as string)
         }
 
         // Get members
         const { data: membersData } = await supabase
           .from('users')
           .select('*')
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .eq('is_active', true)
           .order('created_at', { ascending: true })
 
@@ -152,7 +152,7 @@ export default function SuperstarsPage() {
     if (!user?.circle_id) return
 
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as { from: (table: string) => { update: (data: Record<string, unknown>) => { eq: (column: string, value: string) => { eq: (column: string, value: string) => Promise<{ error: unknown }> } } } })
         .from('users')
         .update({ is_active: false })
         .eq('id', memberId)

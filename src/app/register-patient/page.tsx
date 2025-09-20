@@ -77,7 +77,7 @@ export default function RegisterPatientPage() {
 
       if (authData.user) {
         // Create user profile in database
-        const { error: profileError } = await supabase
+        const { error: profileError } = await (supabase as unknown as { from: (table: string) => { insert: (data: Record<string, unknown>) => Promise<{ error: unknown }> } })
           .from('users')
           .insert({
             id: authData.user.id,
