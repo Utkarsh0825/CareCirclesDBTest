@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 
-export async function POST(request: Request) {
+export async function POST(_request: Request) {
   try {
     const adminSupabase = createAdminClient()
     
@@ -26,10 +26,10 @@ export async function POST(request: Request) {
 
     const results = []
     
-    for (const notification of pendingNotifications) {
+    for (const notification of pendingNotifications as Record<string, unknown>[]) {
       try {
         // Get user email
-        const userEmail = Array.isArray(notification.user) ? notification.user[0]?.email : notification.user?.email
+        const userEmail = Array.isArray(notification.user) ? (notification.user[0] as Record<string, unknown>)?.email : (notification.user as Record<string, unknown>)?.email
         
         if (!userEmail) {
           console.error('No email found for notification:', notification.id)
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
   }
 }
 
-function createEmailHTML(notification: any): string {
+function createEmailHTML(notification: Record<string, unknown>): string {
   const baseHTML = `
     <!DOCTYPE html>
     <html>

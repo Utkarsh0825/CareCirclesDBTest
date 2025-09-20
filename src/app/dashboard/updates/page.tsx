@@ -1122,7 +1122,7 @@ export default function UpdatesPage() {
                                 {isCompleted ? 'Completed' : isCurrent ? 'Current' : 'Upcoming'}
                               </div>
                               {isCurrent && isToday && (
-                                <div className="text-xs text-blue-500">Today's Treatment</div>
+                                <div className="text-xs text-blue-500">Today&apos;s Treatment</div>
                               )}
                               
                               {/* Action buttons for patients */}
@@ -1278,7 +1278,7 @@ export default function UpdatesPage() {
           <DialogHeader>
             <DialogTitle>Complete Cycle {completingCycle}</DialogTitle>
             <DialogDescription>
-              Mark this cycle as completed and share how you're feeling.
+              Mark this cycle as completed and share how you&apos;re feeling.
             </DialogDescription>
           </DialogHeader>
           

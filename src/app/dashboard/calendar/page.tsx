@@ -428,7 +428,7 @@ export default function CalendarPage() {
     return task.max_slots - (task.task_claims?.length || 0)
   }
 
-  const handleUpdateTask = async (taskId: string, updatedData: any) => {
+  const handleUpdateTask = async (taskId: string, updatedData: Record<string, unknown>) => {
     try {
       const response = await fetch('/api/tasks/update', {
         method: 'PUT',

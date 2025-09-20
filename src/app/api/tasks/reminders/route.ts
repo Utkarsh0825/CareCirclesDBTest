@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
             ${task.start_time ? `<p><strong>Time:</strong> ${task.start_time}${task.end_time ? ` - ${task.end_time}` : ''}</p>` : ''}
             ${task.location ? `<p><strong>Location:</strong> ${task.location}</p>` : ''}
             <p><strong>Claimed by:</strong> ${claimedCaregivers.length} caregiver(s)</p>
-            ${claimedCaregivers.length > 0 ? '<p><strong>Caregivers:</strong><ul>' + claimedCaregivers.map(claim => `<li>${claim.users?.display_name || 'Unknown'}</li>`).join('') + '</ul></p>' : ''}
+            ${claimedCaregivers.length > 0 ? '<p><strong>Caregivers:</strong><ul>' + claimedCaregivers.map((claim: Record<string, unknown>) => `<li>${(claim.users as Record<string, unknown>)?.display_name || 'Unknown'}</li>`).join('') + '</ul></p>' : ''}
             <p>You can view all task details in your CareCircle dashboard.</p>
             <p>Best regards,<br>CareCircle Team</p>
           `
@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
         if (claimedCaregivers.length < task.max_slots) {
           const unclaimedCaregivers = circleMembers.filter(member => 
             member.role === 'caregiver' && 
-            !claimedCaregivers.some(claim => claim.user_id === member.email)
+            !claimedCaregivers.some((claim: Record<string, unknown>) => claim.user_id === member.email)
           )
 
           for (const caregiver of unclaimedCaregivers) {

@@ -133,8 +133,8 @@ export default function DashboardPage() {
   const [moodSubmitting, setMoodSubmitting] = useState(false)
   
   // Caregiver-specific state for viewing patient data
-  const [patientMood, setPatientMood] = useState<any>(null)
-  const [patientSymptoms, setPatientSymptoms] = useState<any>(null)
+  const [patientMood, setPatientMood] = useState<Record<string, unknown> | null>(null)
+  const [patientSymptoms, setPatientSymptoms] = useState<Record<string, unknown> | null>(null)
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -779,7 +779,7 @@ export default function DashboardPage() {
                               <div className="text-center py-8">
                                 <div className="text-4xl mb-2">😐</div>
                                 <p className="text-muted-foreground">
-                                  {patient.display_name} hasn't logged their mood yet today
+                                  {patient.display_name} hasn&apos;t logged their mood yet today
                                 </p>
                               </div>
                             )}
@@ -793,7 +793,7 @@ export default function DashboardPage() {
                           <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                               <TrendingUp className="h-5 w-5" />
-                              {patient.display_name}'s Daily Symptoms
+                              {patient.display_name}&apos;s Daily Symptoms
                             </CardTitle>
                             <CardDescription>
                               Latest symptom tracking from the patient
@@ -834,7 +834,7 @@ export default function DashboardPage() {
                               <div className="text-center py-8">
                                 <div className="text-4xl mb-2">📊</div>
                                 <p className="text-muted-foreground">
-                                  {patient.display_name} hasn't logged any symptoms yet today
+                                  {patient.display_name} hasn&apos;t logged any symptoms yet today
                                 </p>
                               </div>
                             )}
@@ -989,7 +989,7 @@ export default function DashboardPage() {
                       Zelle Setup Needed
                     </h3>
                     <p className="text-sm text-orange-700 mb-3">
-                      {patient.display_name} hasn't set up their Zelle ID or QR code yet. 
+                      {patient.display_name} hasn&apos;t set up their Zelle ID or QR code yet. 
                       They need to add this information to receive gifts from the care circle.
                     </p>
                     <Button 
