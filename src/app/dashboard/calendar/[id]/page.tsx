@@ -92,7 +92,7 @@ export default function TaskDetailsPage() {
           .eq('id', authUser.id)
           .single()
 
-        if (!userProfile || !(userProfile as any).circle_id) return
+        if (!userProfile || !(userProfile as Record<string, unknown>).circle_id) return
 
         setUser(userProfile)
 
