@@ -156,7 +156,7 @@ export default function PostPage() {
 
     setIsSubmitting(true)
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as unknown as any)
         .from('patient_updates')
         .insert({
           circle_id: user.circle_id,
@@ -165,7 +165,7 @@ export default function PostPage() {
           type: postType,
           mood: postType === 'update' ? mood : null,
           created_at: new Date().toISOString()
-        } as any)
+        })
 
       if (error) throw error
 
