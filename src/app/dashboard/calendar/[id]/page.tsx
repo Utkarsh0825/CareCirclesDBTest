@@ -104,14 +104,15 @@ export default function TaskDetailsPage() {
             creator:users!tasks_created_by_fkey(display_name, avatar_url)
           `)
           .eq('id', taskId)
-          .eq('circle_id', userProfile.circle_id)
+          .eq('circle_id', (userProfile as Record<string, unknown>).circle_id as string)
           .single()
 
         if (taskData) {
+          const typedTaskData = taskData as Record<string, unknown>
           setTask({
-            ...taskData,
-            creator: Array.isArray(taskData.creator) ? taskData.creator[0] : taskData.creator
-          })
+            ...typedTaskData,
+            creator: Array.isArray(typedTaskData.creator) ? typedTaskData.creator[0] : typedTaskData.creator
+          } as Task)
         }
 
         // Get task claims
@@ -125,12 +126,12 @@ export default function TaskDetailsPage() {
           .order('claimed_at', { ascending: true })
 
         if (claimsData) {
-          const claimsList = claimsData.map(claim => ({
+          const claimsList = claimsData.map((claim: Record<string, unknown>) => ({
             ...claim,
             user: Array.isArray(claim.user) ? claim.user[0] : claim.user
-          }))
+          })) as TaskClaim[]
           setClaims(claimsList)
-          setHasClaimed(claimsList.some(claim => claim.claimed_by === userProfile.id))
+          setHasClaimed(claimsList.some(claim => claim.claimed_by === (userProfile as Record<string, unknown>).id as string))
         }
       } catch (error) {
         console.error('Error fetching task details:', error)
@@ -153,7 +154,7 @@ export default function TaskDetailsPage() {
           task_id: task.id,
           claimed_by: user.id,
           claimed_at: new Date().toISOString()
-        })
+        } as any)
 
       if (error) throw error
 
@@ -176,10 +177,10 @@ export default function TaskDetailsPage() {
         .order('claimed_at', { ascending: true })
 
       if (claimsData) {
-        const claimsList = claimsData.map(claim => ({
+        const claimsList = claimsData.map((claim: Record<string, unknown>) => ({
           ...claim,
           user: Array.isArray(claim.user) ? claim.user[0] : claim.user
-        }))
+        })) as TaskClaim[]
         setClaims(claimsList)
         setHasClaimed(true)
         setTask(prev => prev ? { ...prev, claimed_slots: prev.claimed_slots + 1 } : null)
@@ -234,10 +235,10 @@ export default function TaskDetailsPage() {
         .order('claimed_at', { ascending: true })
 
       if (claimsData) {
-        const claimsList = claimsData.map(claim => ({
+        const claimsList = claimsData.map((claim: Record<string, unknown>) => ({
           ...claim,
           user: Array.isArray(claim.user) ? claim.user[0] : claim.user
-        }))
+        })) as TaskClaim[]
         setClaims(claimsList)
         setHasClaimed(false)
         setTask(prev => prev ? { ...prev, claimed_slots: prev.claimed_slots - 1 } : null)
